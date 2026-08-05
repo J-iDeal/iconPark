@@ -1,0 +1,24 @@
+# 依赖
+node_modules/
+
+# 构建产物
+web/dist/
+
+# 数据库（本地数据不上传）
+server/*.db
+server/*.db-shm
+server/*.db-wal
+
+# 环境变量
+.env
+.env.local
+
+# 编辑器
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 系统文件
+.DS_Store
+Thumbs.db
