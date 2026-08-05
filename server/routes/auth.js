@@ -83,7 +83,7 @@ router.post('/login', (req, res) => {
 router.get('/me', auth, (req, res) => {
   const user = db.prepare('SELECT id, username, avatar FROM users WHERE id = ? AND deleted = 0').get(req.user.id)
   if (!user) {
-    return res.status(404).json({ code: 404, message: '用户不存在' })
+    return res.status(401).json({ code: 401, message: '用户不存在或已被删除' })
   }
   res.json({ code: 200, data: user })
 })

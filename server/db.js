@@ -117,8 +117,8 @@ if (catCount.cnt === 0) {
   insertManyIcons()
 }
 
-// 种子用户（默认账号：纪十七 / 123456）
-const userCount = db.prepare('SELECT COUNT(*) AS cnt FROM users').get()
+// 种子用户（默认账号：纪十七 / 123456），仅计数未删除用户
+const userCount = db.prepare('SELECT COUNT(*) AS cnt FROM users WHERE deleted = 0').get()
 if (userCount.cnt === 0) {
   const passwordHash = bcrypt.hashSync('123456', 10)
   db.prepare('INSERT INTO users (id, username, password_hash, created_at) VALUES (?, ?, ?, ?)').run(

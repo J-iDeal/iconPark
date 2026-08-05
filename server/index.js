@@ -28,8 +28,9 @@ app.get('/api/health', (req, res) => {
 app.use(express.static(path.join(__dirname, '..', 'web', 'dist')))
 
 // 开发环境下若 dist 不存在则跳过静态文件托管和 fallback
-if (require('fs').existsSync(path.join(__dirname, '..', 'web', 'dist', 'index.html'))) {
-    // 前端 SPA fallback（Express 5 不再支持 * 通配路由，改用 app.use 兜底中间件）
+const fs = require('fs')
+if (fs.existsSync(path.join(__dirname, '..', 'web', 'dist', 'index.html'))) {
+    // 前端 SPA fallback（Express 4 支持 app.use 兜底中间件）
     app.use((req, res) => {
         res.sendFile(path.join(__dirname, '..', 'web', 'dist', 'index.html'))
     })
