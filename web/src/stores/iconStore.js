@@ -16,17 +16,25 @@ export const iconStore = reactive({
 
 // 根据配置转换 SVG 内容（用于下载）
 export function applyConfig(svgContent, config) {
+  // 注入 CSS 样式，覆盖所有形状元素的颜色和描边粗细
+  // 保留 fill="none" / stroke="none" 的元素不受颜色覆盖
+  const styleTag = `<style>
+    svg path, svg circle, svg rect, svg line,
+    svg polyline, svg ellipse, svg polygon {
+      stroke: ${config.color};
+      fill: ${config.color};
+      stroke-width: ${config.strokeWidth};
+    }
+    svg [fill="none"] { fill: none; }
+    svg [stroke="none"] { stroke: none; }
+  </style>`
+
   let svg = svgContent
-  // 替换 <svg> 标签：清除旧的 width/height，写入新尺寸
+  // 替换 <svg> 标签：清除旧的 width/height，写入新尺寸，注入样式
   svg = svg.replace(/<svg[^>]*/, (match) => {
     let tag = match.replace(/\s(width|height)="[^"]*"/g, '')
-    return tag + ` width="${config.size}px" height="${config.size}px"`
+    return tag + ` width="${config.size}px" height="${config.size}px">${styleTag}`
   })
-  // 替换 stroke-width
-  svg = svg.replace(/ stroke-width="[^"]*"/g, ` stroke-width="${config.strokeWidth}"`)
-  // 替换 stroke 和 fill 为配置颜色（排除 none 和 stroke-width 等复合属性）
-  svg = svg.replace(/ stroke="(?!none)[^"]*"/g, ` stroke="${config.color}"`)
-  svg = svg.replace(/ fill="(?!none)[^"]*"/g, ` fill="${config.color}"`)
   return svg
 }
 

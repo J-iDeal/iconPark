@@ -3,7 +3,7 @@ const router = express.Router()
 const multer = require('multer')
 const db = require('../db')
 const { auth } = require('../middleware/auth')
-const { generateId, nowISO, parseTags } = require('../utils')
+const { generateId, nowISO, parseTags, normalizeSvg } = require('../utils')
 
 const upload = multer({ storage: multer.memoryStorage() })
 
@@ -63,7 +63,7 @@ router.post('/', auth, (req, res) => {
     const id = generateId()
     db.prepare(
         'INSERT INTO icons (id, name_zh, name_en, tags, svg_content, category_id, uploader_id, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
-    ).run(id, name_zh.trim(), (name_en || '').trim(), parseTags(tags), svg_content.trim(), category_id || null, req.user.id, nowISO())
+    ).run(id, name_zh.trim(), (name_en || '').trim(), parseTags(tags), normalizeSvg(svg_content.trim()), category_id || null, req.user.id, nowISO())
 
     res.json({
         code: 200,
@@ -87,7 +87,7 @@ router.put('/:id', auth, (req, res) => {
         (name_zh || existing.name_zh).trim(),
         (name_en ?? existing.name_en).trim(),
         tags !== undefined ? parseTags(tags) : (existing.tags || '[]'),
-        (svg_content || existing.svg_content).trim(),
+        svg_content ? normalizeSvg(svg_content.trim()) : existing.svg_content,
         category_id !== undefined ? category_id : existing.category_id,
         id
     )
@@ -116,7 +116,7 @@ router.post('/upload', auth, upload.single('file'), (req, res) => {
     if (req.file.mimetype !== 'image/svg+xml') {
         return res.status(400).json({ code: 400, message: '仅支持 SVG 格式文件' })
     }
-    const svg_content = req.file.buffer.toString('utf-8')
+    const svg_content = normalizeSvg(req.file.buffer.toString('utf-8'))
     const id = generateId()
 
     db.prepare(
@@ -162,7 +162,7 @@ router.post('/upload-batch', auth, upload.array('files', 100), (req, res) => {
                 const name_en = hasChinese
                     ? cleanName.replace(/[\u4e00-\u9fff]+/g, '').replace(/\s+/g, ' ').trim() || cleanName
                     : cleanName
-                const svg_content = file.buffer.toString('utf-8')
+                const svg_content = normalizeSvg(file.buffer.toString('utf-8'))
                 const id = generateId()
                 insertStmt.run(id, name_zh, name_en, '[]', svg_content, category_id || null, req.user.id, nowISO())
                 results.push({ id, name_zh })

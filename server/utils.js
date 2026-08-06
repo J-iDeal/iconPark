@@ -19,4 +19,28 @@ function parseTags(input) {
   return JSON.stringify(items)
 }
 
-module.exports = { generateId, nowISO, parseTags }
+// SVG 形状元素列表
+const SHAPE_ELEMENTS = 'path|circle|rect|line|polyline|ellipse|polygon'
+
+// 规范化 SVG：为缺少 fill / stroke 属性的形状元素补上 currentColor
+function normalizeSvg(svgContent) {
+  let result = svgContent
+
+  // 为缺少 fill 的元素添加 fill="currentColor"
+  const fillRegex = new RegExp(`<(${SHAPE_ELEMENTS})([^>]*)>`, 'gi')
+  result = result.replace(fillRegex, (match, tag, attrs) => {
+    if (/\sfill\s*=/i.test(attrs)) return match
+    return `<${tag} fill="currentColor"${attrs}>`
+  })
+
+  // 为缺少 stroke 的元素添加 stroke="currentColor"（需要重新匹配，因为上一步修改了内容）
+  const strokeRegex = new RegExp(`<(${SHAPE_ELEMENTS})([^>]*)>`, 'gi')
+  result = result.replace(strokeRegex, (match, tag, attrs) => {
+    if (/\sstroke\s*=/i.test(attrs)) return match
+    return `<${tag} stroke="currentColor"${attrs}>`
+  })
+
+  return result
+}
+
+module.exports = { generateId, nowISO, parseTags, normalizeSvg }
