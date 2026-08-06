@@ -1,5 +1,5 @@
 <script setup>
-import { ref, watch } from 'vue'
+import { ref } from 'vue'
 import CategorySidebar from '../components/CategorySidebar.vue'
 import IconGrid from '../components/IconGrid.vue'
 import IconConfigPanel from '../components/IconConfigPanel.vue'
@@ -27,11 +27,13 @@ function onSelectionChange({ count, ids }) {
   }
 }
 function onTotalChange(total) { iconStore.totalCount = total }
-function onDataChanged() { sidebarRef.value?.fetchCategories() }
+function onDataChanged() {
+  sidebarRef.value?.fetchCategories()
+  iconGridRef.value?.fetchIcons()
+}
 
-// 批量下载（应用配置）
-watch(() => iconStore.batchDownloadTrigger, async () => {
-  if (iconStore.batchDownloadTrigger === 0) return
+// 批量下载（从全局配置区域触发）
+async function onBatchDownload() {
   const icons = iconGridRef.value?.getSelectedIcons()
   if (!icons || icons.length === 0) {
     message.warning('请先选择图标')
@@ -50,7 +52,6 @@ watch(() => iconStore.batchDownloadTrigger, async () => {
         counter++
       }
       usedNames.add(fileName)
-      // 应用配置后打包
       zip.file(fileName, applyConfig(icon.svg_content, iconStore.config))
     })
     const blob = await zip.generateAsync({ type: 'blob' })
@@ -59,7 +60,7 @@ watch(() => iconStore.batchDownloadTrigger, async () => {
   } catch (e) {
     message.error('打包下载失败')
   }
-})
+}
 </script>
 
 <template>
@@ -77,7 +78,12 @@ watch(() => iconStore.batchDownloadTrigger, async () => {
       />
     </div>
     <div class="right-panel">
-      <IconConfigPanel :selected-icon="selectedIcon" :selected-count="selectedCount" />
+      <IconConfigPanel
+        :selected-icon="selectedIcon"
+        :selected-count="selectedCount"
+        @data-changed="onDataChanged"
+        @batch-download="onBatchDownload"
+      />
     </div>
   </div>
 </template>

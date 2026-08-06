@@ -2,7 +2,7 @@
 import { ref, computed, watch, onMounted } from 'vue'
 import { message, confirm } from '../utils/message.js'
 import { getIcons, createIcon, deleteIcon, uploadIcon, uploadBatchIcons, getCategories } from '../api/index.js'
-import { iconStore, applyConfig } from '../stores/iconStore.js'
+import { iconStore } from '../stores/iconStore.js'
 import { svgToPngBlob, downloadBlob } from '../utils/svgToPng.js'
 import AppDialog from './ui/AppDialog.vue'
 import AppDropdown from './ui/AppDropdown.vue'
@@ -248,19 +248,18 @@ async function copyText(text) {
   }
 }
 
-// ===== 下载 =====
+// ===== 下载（固定下载数据库源数据） =====
 async function handleDownload(type, icon) {
   const baseName = icon.name_en || icon.name_zh || 'icon'
-  const configSvg = applyConfig(icon.svg_content, iconStore.config)
   switch (type) {
     case 'svg': {
-      downloadBlob(new Blob([configSvg], { type: 'image/svg+xml' }), `${baseName}.svg`)
+      downloadBlob(new Blob([icon.svg_content], { type: 'image/svg+xml' }), `${baseName}.svg`)
       message.success('下载成功')
       break
     }
     case 'png': {
       try {
-        const blob = await svgToPngBlob(configSvg)
+        const blob = await svgToPngBlob(icon.svg_content)
         downloadBlob(blob, `${baseName}.png`)
         message.success('下载成功')
       } catch (e) {
@@ -277,11 +276,6 @@ function getSelectedIcons() {
 
 onMounted(() => fetchIcons())
 defineExpose({ fetchIcons, getSelectedIcons })
-
-// 图标列表同步配置颜色
-const gridColorStyle = computed(() => ({
-  '--icon-color': iconStore.config.color,
-}))
 
 // ===== SVG 图标 =====
 const searchIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>`
@@ -336,7 +330,7 @@ const uploadIconSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor
     <div v-else-if="filteredIcons.length > 0" class="icon-grid">
       <div v-for="icon in filteredIcons" :key="icon.id" class="icon-card" :class="{ selected: isSelected(icon.id) }"
         @click="toggleSelect(icon)">
-        <div class="icon-preview" :style="gridColorStyle" v-html="icon.svg_content"></div>
+        <div class="icon-preview" v-html="icon.svg_content"></div>
         <div class="icon-info">
           <div class="icon-name-zh">{{ icon.name_zh }}</div>
           <div class="icon-name-en">{{ icon.name_en }}</div>
@@ -566,19 +560,11 @@ const uploadIconSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor
   padding: 6px;
   background: rgba(255, 255, 255, 0.9);
   border: 1px solid rgba(0, 0, 0, 0.06);
+  color: #222222;
 }
 
 .icon-preview :deep(svg) {
   width: 36px; height: 36px;
-}
-.icon-preview :deep(svg path),
-.icon-preview :deep(svg line),
-.icon-preview :deep(svg circle),
-.icon-preview :deep(svg rect),
-.icon-preview :deep(svg polyline),
-.icon-preview :deep(svg ellipse) {
-  stroke: var(--icon-color, currentColor);
-  fill: var(--icon-color, currentColor);
 }
 
 .icon-info { text-align: center; width: 100%; }

@@ -22,22 +22,23 @@ function parseTags(input) {
 // SVG 形状元素列表
 const SHAPE_ELEMENTS = 'path|circle|rect|line|polyline|ellipse|polygon'
 
-// 规范化 SVG：为缺少 fill / stroke 属性的形状元素补上 currentColor
+// 规范化 SVG：为缺少 fill / stroke 属性的形状元素补上默认值
+// fill 默认 #222222，stroke 默认 #000000
 function normalizeSvg(svgContent) {
   let result = svgContent
 
-  // 为缺少 fill 的元素添加 fill="currentColor"
+  // 为缺少 fill 的元素添加 fill="#222222"
   const fillRegex = new RegExp(`<(${SHAPE_ELEMENTS})([^>]*)>`, 'gi')
   result = result.replace(fillRegex, (match, tag, attrs) => {
     if (/\sfill\s*=/i.test(attrs)) return match
-    return `<${tag} fill="currentColor"${attrs}>`
+    return `<${tag} fill="#222222"${attrs}>`
   })
 
-  // 为缺少 stroke 的元素添加 stroke="currentColor"（需要重新匹配，因为上一步修改了内容）
+  // 为缺少 stroke 的元素添加 stroke="#000000"
   const strokeRegex = new RegExp(`<(${SHAPE_ELEMENTS})([^>]*)>`, 'gi')
   result = result.replace(strokeRegex, (match, tag, attrs) => {
     if (/\sstroke\s*=/i.test(attrs)) return match
-    return `<${tag} stroke="currentColor"${attrs}>`
+    return `<${tag} stroke="#000000"${attrs}>`
   })
 
   return result

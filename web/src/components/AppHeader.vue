@@ -1,7 +1,6 @@
 <script setup>
 import { useRouter, useRoute } from 'vue-router'
 import { authStore } from '../stores/authStore.js'
-import { iconStore } from '../stores/iconStore.js'
 import AppDropdown from './ui/AppDropdown.vue'
 
 const router = useRouter()
@@ -17,7 +16,6 @@ function goTo(path) { router.push(path) }
 function goToLogin() { router.push('/login') }
 function handleLogout() {
   authStore.clearAuth()
-  iconStore.selectedCount = 0
   router.push('/')
 }
 </script>
@@ -45,15 +43,6 @@ function handleLogout() {
     </div>
 
     <div class="header-right">
-      <button
-        v-if="route.path === '/icons' && iconStore.selectedCount > 0"
-        class="app-btn app-btn-primary app-btn-default"
-        @click="iconStore.batchDownloadTrigger++"
-      >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        批量下载 SVG（{{ iconStore.selectedCount }}）
-      </button>
-
       <button v-if="!(authStore.token && authStore.user)" class="app-btn app-btn-primary app-btn-default" @click="goToLogin">
         登录
       </button>

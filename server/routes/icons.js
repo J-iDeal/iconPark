@@ -87,7 +87,7 @@ router.put('/:id', auth, (req, res) => {
         (name_zh || existing.name_zh).trim(),
         (name_en ?? existing.name_en).trim(),
         tags !== undefined ? parseTags(tags) : (existing.tags || '[]'),
-        svg_content ? normalizeSvg(svg_content.trim()) : existing.svg_content,
+        svg_content ? svg_content.trim() : existing.svg_content,
         category_id !== undefined ? category_id : existing.category_id,
         id
     )
